@@ -1,0 +1,6 @@
+lerobot[feetech]==0.7.1
+opencv-python-headless
+numpy
+pyserial
+pillow
+av

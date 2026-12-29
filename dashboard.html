@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><title>Robot</title><style>
+:root{--h:min(calc(100vh - 225px),calc((100vw - 100px)/2.56))}
+*{box-sizing:border-box}body{margin:0;background:#0c0f15;color:#f5f7fa;font:22px system-ui,Segoe UI,sans-serif;padding:0 28px;overflow:hidden;min-height:100vh;display:flex;align-items:center}
+.p{width:calc(var(--h)*2.56 + 40px);margin:auto}h1{margin:0 0 4px;font-size:40px;line-height:1.15}.s{color:#96a0b2;margin-bottom:16px;display:flex;justify-content:space-between}
+.live{color:#f5f7fa}.live:before{content:'';display:inline-block;width:12px;height:12px;border-radius:9px;background:#ff4d4d;margin-right:9px}
+.g{display:flex;gap:20px;height:var(--h)}figure{margin:0;position:relative}img{width:100%;height:100%;object-fit:cover;display:block;background:#1a1f29;border-radius:6px}
+figcaption{position:absolute;left:0;top:0;background:#0c0f15e6;padding:5px 12px;font-size:17px}figcaption b{color:#9be23a;margin-left:10px;font-variant-numeric:tabular-nums}
+.a{width:calc(var(--h)*1.3333);height:var(--h)}.b{width:calc(var(--h)*.5467)}.b figure{height:calc(var(--h)*.41)}.k{width:calc(var(--h)*.68)}
+.c{color:#96a0b2;font-weight:700;letter-spacing:1px;font-size:calc(var(--h)*.025);margin:calc(var(--h)*.024) 0 calc(var(--h)*.01) 8px}.k .c:first-child{margin-top:0}
+.l{height:calc(var(--h)*.072);display:flex;align-items:center;padding-left:14px;border-radius:7px;color:#717b8d;font-size:calc(var(--h)*.036)}
+.l i{font-style:normal;width:1.9em}.l.on{background:#76a900;color:#0a0d05;font-weight:700}.l.ok{color:#b9d77a}
+canvas{width:100%;height:calc(var(--h)*.385);background:#121720;border-radius:6px;display:block}
+.j{display:grid;grid-template-columns:36% 1fr 21%;align-items:center;height:calc(var(--h)*.044);font-size:calc(var(--h)*.028);padding:0 8px;color:#c4cbd8}.j u{height:6px;background:#232a37;border-radius:4px;position:relative;text-decoration:none}
+.j u i{position:absolute;top:0;height:6px;border-radius:4px;background:#ff9a2e}.j b{text-align:right;font-weight:600;color:#f5f7fa;font-variant-numeric:tabular-nums}
+.x{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.x div{background:#121720;border-radius:6px;padding:calc(var(--h)*.009) 10px;font-size:calc(var(--h)*.023);color:#96a0b2;white-space:nowrap}.x b{display:block;color:#f5f7fa;font-size:calc(var(--h)*.034);font-variant-numeric:tabular-nums}
+.n{display:flex;gap:38px;margin-top:14px;align-items:baseline;white-space:nowrap}.n b{font-size:42px;margin-right:10px;font-variant-numeric:tabular-nums}.st{color:#9be23a;margin-left:auto}</style>
+<div class=p><h1 id=t></h1><div class=s><span>SO-101 robot arm &nbsp;|&nbsp; Laptop &nbsp;|&nbsp; No AI Training &nbsp;|&nbsp; Two Live Cameras &nbsp;|&nbsp; PICK and PLACE</span><span class=live>LIVE</span></div>
+<div class=g><figure class=a><img data-n=table><figcaption>Table camera <b id=f1></b></figcaption></figure>
+<div class=b><figure><img data-n=wrist><figcaption>Wrist camera <b id=f2></b></figcaption></figure><div class=c>CURRENT STEP</div><div id=list></div></div>
+<div class=k><div class=c>LIVE KINEMATICS</div><canvas id=cv></canvas><div class=c>JOINT ANGLES</div><div id=js></div>
+<div class=c>GRIPPER POSITION AND SPEED</div><div class=x><div>X<b id=x0></b></div><div>Y<b id=x1></b></div><div>Height<b id=x2></b></div><div>Control loop<b id=hz></b></div><div>Detection<b id=ms></b></div><div>Gripper<b id=gr></b></div></div></div></div>
+<div class=n><span><b id=placed>0</b>placed</span><span><b id=missed>0</b>grips lost</span><span><b id=recovered>0</b>recovered</span><span><b id=cycle>-</b>last pick and place</span><span class=st id=step></span></div></div>
+<script>for(let e of document.querySelectorAll('img')){let n=e.dataset.n,f=()=>{let i=new Image;i.onload=()=>{e.src=i.src;setTimeout(f,40)};i.onerror=()=>setTimeout(f,500);i.src='/'+n+'?'+Date.now()};f()}
+const $=i=>document.getElementById(i),S=['Find block','Approach','Grip','Lift','Move to bowl','Release','Return'],M={'Looking for the block':0,'Lost the block. Trying again':0,'Going down':1,'Gripping':2,'Lifting':3,'Carrying to the bowl':4,'Releasing':5,'Returning':6,'Placed!':6,'Going home':6};
+$('list').innerHTML=S.map((x,i)=>`<div class=l><i>${i+1}</i>${x}</div>`).join('');
+$('js').innerHTML=['Base','Shoulder','Elbow','Wrist bend','Wrist turn','Gripper'].map(x=>`<div class=j><span>${x}</span><u><i></i></u><b></b></div>`).join('');
+let trail=[];
+function draw(s){let c=$('cv'),k=devicePixelRatio||1,W=c.width=c.clientWidth*k,H=c.height=c.clientHeight*k,g=c.getContext('2d'),z0=s.floor||0,m=Math.min(W/52,H/38);
+ const P=([x,y,z])=>{let a=.62,u=x*Math.cos(a)+y*Math.sin(a),v=-x*Math.sin(a)+y*Math.cos(a);return[W*.30+u*m+0*v,H*.70-(z-z0)*m*.92-v*m*.42]};
+ let line=(a,b,w,col)=>{g.beginPath();g.moveTo(...P(a));g.lineTo(...P(b));g.lineWidth=w*k;g.strokeStyle=col;g.lineCap='round';g.stroke()};
+ for(let i=0;i<=30;i+=5){line([i,-20,z0],[i,20,z0],1,'#253044')}for(let i=-20;i<=20;i+=5)line([0,i,z0],[30,i,z0],1,'#253044');
+ if(s.cube){let[a,b]=s.cube,r=1.5,q=[[a-r,b-r],[a+r,b-r],[a+r,b+r],[a-r,b+r]].map(v=>P([...v,z0+1]));g.fillStyle='#ff5a4a';g.beginPath();q.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.fill()}
+ if(!s.bones)return;let B=s.bones,e=B[B.length-1];trail.push(e);if(trail.length>90)trail.shift();
+ trail.forEach((v,i)=>{if(i){g.globalAlpha=i/trail.length;line(trail[i-1],v,2,'#9be23a')}});g.globalAlpha=1;
+ for(let i=1;i<B.length;i++)line(B[i-1],B[i],i==B.length-1?4:7,'#ff9a2e');
+ B.forEach((v,i)=>{let[x,y]=P(v);g.beginPath();g.arc(x,y,(i==B.length-1?5:4)*k,0,7);g.fillStyle=i==B.length-1?'#9be23a':'#f5f7fa';g.fill()})}
+setInterval(async()=>{let s=await(await fetch('/state')).json(),k=M[s.step]??-1;for(let k of['step','placed','missed','recovered'])$(k).textContent=s[k];$('t').textContent=s.title;
+[...$('list').children].forEach((e,i)=>e.className='l'+(i==k?' on':i<k?' ok':''));$('f1').textContent=s.fps.table+' FPS';$('f2').textContent=s.fps.wrist+' FPS';
+$('hz').textContent=Math.round(s.hz)+' Hz';$('ms').textContent=s.ms.toFixed(1)+' ms';$('cycle').textContent=s.cycle?s.cycle.toFixed(1)+' s':'-';$('gr').textContent=s.holding?'Holding':'Empty';$('gr').style.color=s.holding?'#9be23a':'#f5f7fa';
+if(s.joints)[...$('js').children].forEach((e,i)=>{let v=s.joints[i],b=e.querySelector('u i'),g=i==5,w=g?v:Math.min(50,Math.abs(v)/2);b.style.width=Math.max(0,w)+'%';b.style.left=(g?0:v<0?50-w:50)+'%';e.lastChild.textContent=v.toFixed(g?0:1)+(g?' %':'°')});
+if(s.tool)s.tool.forEach((v,i)=>$('x'+i).textContent=v.toFixed(1)+' cm');draw(s)},100)</script>
