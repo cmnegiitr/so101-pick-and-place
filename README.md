@@ -6,6 +6,11 @@
 
 An SO-101 robot arm that finds a red block, places it in a bowl, **notices when it has lost its grip, and tries again**. It runs on a laptop with two USB cameras, and no AI model is trained.
 
+
+
+https://github.com/user-attachments/assets/97cfe394-3eef-4cbd-a0e9-1f9dbca96b36
+
+
 ![Dashboard with both cameras, the current step and the live arm model](docs/dashboard.jpg)
 
 *The dashboard with real camera pictures. The numbers in this picture are samples.*
