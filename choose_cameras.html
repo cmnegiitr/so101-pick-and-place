@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>Robot</title><style>
+body{margin:0;background:#0c0f15;color:#f5f7fa;font:22px system-ui,Segoe UI,sans-serif;padding:28px 36px}
+h1{margin:0 0 4px;font-size:40px}.s{color:#96a0b2;margin-bottom:20px}.g{display:flex;gap:20px}
+figure{margin:0;flex:1;min-width:0;max-width:max(260px,calc((100vh - 350px)*4/3))}img{width:100%;border-radius:10px;display:block;background:#1a1f29}figcaption{color:#96a0b2;font-size:18px;padding:8px 0}
+.n{display:flex;gap:44px;margin-top:14px;align-items:baseline;flex-wrap:wrap}.n b{font-size:52px;margin-right:12px}.st{color:#9be23a;font-size:30px;margin:14px 0 0}</style>
+<h1 id=t></h1><div class=s>SO-101 robot arm &nbsp;|&nbsp; Laptop &nbsp;|&nbsp; No AI Training &nbsp;|&nbsp; Two Live Cameras &nbsp;|&nbsp; PICK and PLACE</div><div class=g>VIEWS</div>
+<div class=st id=step></div><div class=n><span><b id=placed>0</b>placed</span><span><b id=missed>0</b>grips lost</span><span><b id=recovered>0</b>recovered</span></div>
+<script>for(let e of document.querySelectorAll('img')){let n=e.dataset.n,f=()=>{let i=new Image;i.onload=()=>{e.src=i.src;setTimeout(f,40)};i.onerror=()=>setTimeout(f,500);i.src='/'+n+'?'+Date.now()};f()}
+setInterval(async()=>{let s=await(await fetch('/state')).json();t.textContent=s.title;for(let k of['step','placed','missed','recovered'])document.getElementById(k).textContent=s[k]},250)</script>
